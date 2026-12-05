@@ -1,25 +1,647 @@
+
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>What Should I Eat in Joburg?</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff4e8">
+<title>What Should I Eat Today in Joburg?</title>
+
 <style>
-body { text-align:center; font-family: Arial; background:#FFF3E0; padding: 30px; }
-button { background:#FF5722; color:white; border:none; padding:15px 25px; font-size:20px; border-radius:10px; }
-#result { font-size:28px; margin-top:30px; font-weight:bold; }
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#fff4e8;
+ color:#292524;
+}
+header{
+ background:linear-gradient(135deg,#e64a19,#ff8a50);
+ color:white;
+ text-align:center;
+ padding:42px 18px;
+}
+header h1{font-size:29px;margin:0 0 12px}
+header p{margin:0;line-height:1.6}
+main{max-width:720px;margin:25px auto;padding:0 15px}
+.panel{
+ background:white;
+ padding:22px;
+ border-radius:17px;
+ margin-bottom:20px;
+ box-shadow:0 4px 18px #0000000c;
+}
+h2{font-size:21px;margin-top:0}
+label{display:block;font-weight:bold;margin:15px 0 7px}
+select,input{
+ width:100%;
+ padding:13px;
+ border:1px solid #ddd;
+ border-radius:9px;
+ font-size:15px;
+ background:white;
+}
+button{
+ border:0;
+ border-radius:10px;
+ padding:13px 17px;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:active{transform:scale(.98)}
+.primary{background:#e64a19;color:white;width:100%;margin-top:19px}
+.dark{background:#292524;color:white;width:100%;margin-top:10px}
+.secondary{background:#fff0e5;color:#c2410c}
+.result{
+ display:none;
+ background:#fff0e5;
+ border:2px solid #ffb088;
+ padding:22px;
+ border-radius:15px;
+ text-align:center;
+ margin-top:20px;
+}
+.result h2{color:#d84315;font-size:26px}
+.result p{line-height:1.6}
+.tag{
+ display:inline-block;
+ background:#ffe0cc;
+ color:#9a3412;
+ padding:7px 12px;
+ border-radius:20px;
+ font-size:12px;
+ font-weight:bold;
+}
+.map-link{
+ display:inline-block;
+ background:#15803d;
+ color:white;
+ text-decoration:none;
+ padding:12px 17px;
+ border-radius:9px;
+ margin:8px 0;
+ font-weight:bold;
+}
+.note{font-size:13px;color:#78716c;line-height:1.5}
+.item{
+ border-bottom:1px solid #eee;
+ padding:13px 0;
+}
+.item:last-child{border:0}
+.item strong{display:block;margin-bottom:5px}
+.item small{color:#78716c;line-height:1.5}
+.item-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.item-actions button{font-size:12px;padding:8px 11px}
+.remove{background:#fee2e2;color:#b91c1c}
+.fav{background:#fff0e5;color:#c2410c}
+.heart{color:#dc2626}
+footer{text-align:center;padding:25px;color:#78716c;font-size:13px}
+.empty{color:#78716c;font-size:14px}
+@media(max-width:480px){
+ header h1{font-size:25px}
+ .panel{padding:17px}
+}
 </style>
 </head>
+
 <body>
-<h1>🍔 What Should I Eat Today in Joburg?</h1>
-<p>Can't decide? Let fate decide for you!</p>
-<button onclick="pick()">Pick For Me!</button>
-<div id="result"></div>
+
+<header>
+ <h1>🍔 What Should I Eat Today?</h1>
+ <p>Hungry in Joburg? We've got you!</p>
+ <p>Discover restaurants, local favourites and delicious food.</p>
+</header>
+
+<main>
+
+<section class="panel">
+ <h2>🎲 Let Us Choose For You!</h2>
+ <p class="note">Can't decide? Choose your preferences and let fate decide.</p>
+
+ <label for="type">What are you looking for?</label>
+ <select id="type">
+  <option value="both">Restaurants and food suggestions</option>
+  <option value="restaurant">Restaurants and food shops</option>
+  <option value="food">Food suggestions only</option>
+ </select>
+
+ <label for="category">Food category</label>
+ <select id="category">
+  <option value="all">All categories</option>
+  <option value="chicken">Chicken</option>
+  <option value="burgers">Burgers and fast food</option>
+  <option value="pizza">Pizza</option>
+  <option value="traditional">Traditional African food</option>
+  <option value="street">Street food</option>
+  <option value="seafood">Seafood</option>
+  <option value="middle">Middle Eastern food</option>
+  <option value="other">Other</option>
+  <option value="dessert">Desserts</option>
+ </select>
+
+ <label for="area">Johannesburg area</label>
+ <select id="area">
+  <option value="all">Anywhere in Johannesburg</option>
+  <option>Fourways</option>
+  <option>Sandton</option>
+  <option>Randburg</option>
+  <option>Rosebank</option>
+  <option>Fordsburg</option>
+  <option>Maboneng</option>
+  <option>Johannesburg CBD</option>
+  <option>Soweto</option>
+  <option>Johannesburg South</option>
+  <option>Yeoville</option>
+  <option>Melville</option>
+  <option>Norwood</option>
+  <option>Parktown</option>
+  <option>South Kensington</option>
+  <option>Other Johannesburg areas</option>
+ </select>
+
+ <button class="primary" onclick="pick()">🎲 Pick For Me!</button>
+
+ <div class="result" id="result" aria-live="polite">
+  <span class="tag" id="resultType"></span>
+  <h2 id="resultName"></h2>
+  <p id="resultDescription"></p>
+  <p id="resultLocation"></p>
+  <a id="mapLink" class="map-link" target="_blank"
+     rel="noopener noreferrer">📍 Find on Google Maps</a>
+  <br>
+  <button class="secondary" id="favouriteButton" onclick="saveFavourite()">
+   ♡ Add to Favourites
+  </button>
+  <button class="dark" onclick="pick()">🔄 Surprise Me Again</button>
+ </div>
+</section>
+
+<section class="panel">
+ <h2>❤️ My Favourites</h2>
+ <p class="note">Keep your favourite restaurants and food ideas here.</p>
+ <div id="favourites"></div>
+</section>
+
+<section class="panel">
+ <h2>➕ Add Your Own Restaurant or Food</h2>
+ <p class="note">Know a hidden food spot in Joburg? Add it to your list.</p>
+
+ <form id="addForm">
+  <label for="newName">Name</label>
+  <input id="newName" placeholder="Restaurant or food name" required>
+
+  <label for="newType">Type</label>
+  <select id="newType">
+   <option value="restaurant">Restaurant / Food shop</option>
+   <option value="food">Food suggestion</option>
+  </select>
+
+  <label for="newCategory">Food category</label>
+  <select id="newCategory">
+   <option value="chicken">Chicken</option>
+   <option value="burgers">Burgers and fast food</option>
+   <option value="pizza">Pizza</option>
+   <option value="traditional">Traditional African food</option>
+   <option value="street">Street food</option>
+   <option value="seafood">Seafood</option>
+   <option value="middle">Middle Eastern food</option>
+   <option value="other">Other</option>
+   <option value="dessert">Desserts</option>
+  </select>
+
+  <label for="newArea">Area</label>
+  <select id="newArea">
+   <option value="Other Johannesburg areas">Other Johannesburg areas</option>
+   <option>Fourways</option>
+   <option>Sandton</option>
+   <option>Randburg</option>
+   <option>Rosebank</option>
+   <option>Fordsburg</option>
+   <option>Maboneng</option>
+   <option>Johannesburg CBD</option>
+   <option>Soweto</option>
+   <option>Johannesburg South</option>
+   <option>Yeoville</option>
+   <option>Melville</option>
+   <option>Norwood</option>
+   <option>Parktown</option>
+   <option>South Kensington</option>
+  </select>
+
+  <label for="newAddress">Address (optional)</label>
+  <input id="newAddress" placeholder="Street or shopping centre">
+
+  <label for="newDescription">Description</label>
+  <input id="newDescription" placeholder="What do they serve?">
+
+  <button class="primary" type="submit">Add to My List</button>
+ </form>
+ <p class="note">Your additions are saved in this browser on this device.</p>
+</section>
+
+<section class="panel">
+ <h2>📋 Explore Our Food List</h2>
+ <p class="note">Browse the restaurants and meals available for selection.</p>
+ <div id="foodList"></div>
+</section>
+
+</main>
+
+<footer>
+ Made with ❤️ in Johannesburg.
+ <br>What Should I Eat Today?
+ <br>Food discoveries, one random pick at a time.
+</footer>
 
 <script>
-const foods = ["KFC Streetwise 2 😋", "Kota Joe 🧀", "Chicken Licken 🍗", "Debonairs Pizza 🍕", "Bunny Chow 🍛", "Braai with pap & chakalaka 🔥", "Magwinya & Polony 😂", "Shawarma in Braam 🌯"];
-function pick(){
-  const random = foods[Math.floor(Math.random()*foods.length)];
-  document.getElementById("result").innerHTML = "You must eat: <br>" + random;
+
+// RESTAURANTS AND FOOD SHOPS
+const restaurants = [
+
+ {name:"KFC",area:"Other Johannesburg areas",category:"chicken",
+  address:"",description:"Fried chicken, burgers and Streetwise meals."},
+
+ {name:"Chicken Licken",area:"Other Johannesburg areas",category:"chicken",
+  address:"",description:"Hot wings, SoulFire chicken and fast food."},
+
+ {name:"Nando's",area:"Other Johannesburg areas",category:"chicken",
+  address:"",description:"Flame-grilled PERi-PERi chicken."},
+
+ {name:"RocoMamas Southgate",area:"Johannesburg South",category:"burgers",
+  address:"Shop U204A, Southgate Mall, Rifle Range Road, Southgate, Johannesburg South",
+  description:"Smashburgers, wings and ribs."},
+
+ {name:"Debonairs Pizza",area:"Other Johannesburg areas",category:"pizza",
+  address:"",description:"Pizza, subs and sides."},
+
+ {name:"Roman's Pizza",area:"Other Johannesburg areas",category:"pizza",
+  address:"",description:"Pizza for sharing or enjoying alone."},
+
+ {name:"Steers",area:"Other Johannesburg areas",category:"burgers",
+  address:"",description:"Flame-grilled burgers and chips."},
+
+ {name:"McDonald's",area:"Other Johannesburg areas",category:"burgers",
+  address:"",description:"Burgers, fries and milkshakes."},
+
+ {name:"Burger King",area:"Other Johannesburg areas",category:"burgers",
+  address:"",description:"Flame-grilled burgers."},
+
+ {name:"Wimpy Southgate",area:"Johannesburg South",category:"burgers",
+  address:"Shop L171, Southgate Mall, Rifle Range Road, Southgate",
+  description:"Breakfast, burgers and milkshakes."},
+
+ {name:"Spur",area:"Other Johannesburg areas",category:"burgers",
+  address:"",description:"Burgers, ribs and family meals."},
+
+ {name:"Hungry Lion",area:"Other Johannesburg areas",category:"chicken",
+  address:"",description:"Fried chicken and chips."},
+
+ {name:"Galito's",area:"Other Johannesburg areas",category:"chicken",
+  address:"",description:"Flame-grilled Portuguese-style chicken."},
+
+ {name:"Mochachos",area:"Other Johannesburg areas",category:"chicken",
+  address:"",description:"Mexican-inspired chicken and burgers."},
+
+ {name:"Ocean Basket",area:"Other Johannesburg areas",category:"seafood",
+  address:"",description:"Seafood, fish and sushi."},
+
+ {name:"Fishaways",area:"Other Johannesburg areas",category:"seafood",
+  address:"",description:"Fish, seafood and chips."},
+
+ {name:"Solly's Corner",area:"Fordsburg",category:"seafood",
+  address:"Central Road, corner Lilian Ngoyi Street, Johannesburg",
+  description:"Famous local fish and chips takeaway."},
+
+ {name:"Pata Pata African Restaurant",area:"Maboneng",category:"traditional",
+  address:"286 Fox Street, Jeppestown, Johannesburg",
+  description:"African and South African food, grills and traditional meals."},
+
+ {name:"Sakhumzi Restaurant",area:"Soweto",category:"traditional",
+  address:"6980 Vilakazi Street, Orlando West, Soweto",
+  description:"Traditional South African and township-style meals."},
+
+ {name:"Amman Restaurant",area:"Fordsburg",category:"middle",
+  address:"48 Central Road, Fordsburg, Johannesburg",
+  description:"Middle Eastern food, grilled chicken and shawarma."},
+
+ {name:"Kraal Restaurant",area:"Johannesburg South",category:"traditional",
+  address:"Thaba Eco Hotel, Impala Road, Klipriviersberg Nature Reserve",
+  description:"South African-inspired dining in a nature setting."},
+
+ {name:"94 Main Eatery",area:"Johannesburg CBD",category:"traditional",
+  address:"94 Main Street, Marshalltown, Johannesburg",
+  description:"Home-style African and South African meals."},
+
+ {name:"Samaz Butchery and Braai",area:"Yeoville",category:"traditional",
+  address:"42 Bedford Road, Yeoville, Johannesburg",
+  description:"Braai meat and traditional sides."},
+
+ {name:"Shap Braai - Shisanyama",area:"Maboneng",category:"traditional",
+  address:"Maboneng Precinct, 264 Main Street, Johannesburg",
+  description:"Braai meat and traditional food."},
+
+ {name:"Pantry by Marble",area:"Rosebank",category:"other",
+  address:"170 Jan Smuts Avenue, Rosebank, Johannesburg",
+  description:"Deli, bakery, coffee and ready-to-eat food."},
+
+ {name:"Cut and Craft Bistro",area:"South Kensington",category:"other",
+  address:"159 Queen Street, South Kensington, Johannesburg",
+  description:"Breakfast, burgers, pizza and bistro meals."},
+
+ {name:"Little Addis Cafe",area:"Melville",category:"traditional",
+  address:"44 Stanley Avenue, Milpark, Johannesburg",
+  description:"Ethiopian-inspired food."},
+
+ {name:"The Schwarma Co",area:"Norwood",category:"middle",
+  address:"71 Grant Avenue, Norwood, Johannesburg",
+  description:"Shawarma and Middle Eastern-inspired meals."},
+
+ {name:"Tashas",area:"Rosebank",category:"other",
+  address:"The Zone, Oxford Road, Rosebank, Johannesburg",
+  description:"Breakfast, lunch and café meals."},
+
+ {name:"Mugg & Bean",area:"Other Johannesburg areas",category:"other",
+  address:"",description:"Coffee, sandwiches and hearty meals."},
+
+ {name:"RocoMamas",area:"Other Johannesburg areas",category:"burgers",
+  address:"",description:"Smashburgers, wings and ribs."},
+
+ {name:"Hudsons The Burger Joint",area:"Other Johannesburg areas",category:"burgers",
+  address:"",description:"Gourmet burgers and sides."},
+
+ {name:"Calisto's",area:"Other Johannesburg areas",category:"chicken",
+  address:"",description:"Portuguese-style food and grilled chicken."}
+
+];
+
+// FOOD SUGGESTIONS
+const meals = [
+
+ ["Loaded Kota","street","A quarter loaf packed with fillings."],
+ ["Kota with Russian and Chips","street","A proper filling street-food meal."],
+ ["Gatsby","street","A massive South African sandwich."],
+ ["Vetkoek with Mince","traditional","Fresh vetkoek filled with savoury mince."],
+ ["Pap and Mogodu","traditional","A traditional South African meal."],
+ ["Shisanyama","traditional","Braai meat with pap and chakalaka."],
+ ["Beef Stew and Dumplings","traditional","A warm and filling homemade meal."],
+ ["Chicken Biryani","other","Spiced rice with chicken."],
+ ["Butter Chicken","other","Creamy curry with rice or naan."],
+ ["Beef Shawarma","middle","Beef wrap with sauces and salad."],
+ ["Chicken Wrap","chicken","Chicken, fresh vegetables and sauce."],
+ ["Fish and Slap Chips","seafood","Crispy fish with South African slap chips."],
+ ["Sushi","other","Sushi rolls and platters."],
+ ["Loaded Fries","burgers","Chips topped with cheese and sauces."],
+ ["Chicken Wings","chicken","Spicy, sticky or BBQ wings."],
+ ["Ribs and Chips","other","BBQ ribs with crispy chips."],
+ ["Mac and Cheese","other","Creamy cheesy pasta."],
+ ["Lasagne","other","Layers of pasta, sauce and cheese."],
+ ["Tacos","other","Tacos filled with meat and toppings."],
+ ["Pancakes","other","Sweet or savoury pancakes."],
+ ["Waffles and Ice Cream","dessert","A sweet dessert treat."],
+ ["Malva Pudding and Custard","dessert","A South African dessert favourite."],
+ ["Magwinya and Polony","street","A classic street-food combination."],
+ ["Bunny Chow","traditional","Curry served inside a hollowed loaf."],
+ ["Braai with Pap and Chakalaka","traditional","A South African braai favourite."],
+ ["Chicken Burger","chicken","A juicy chicken burger."],
+ ["Pizza","pizza","Choose your favourite pizza toppings."],
+ ["Chocolate Cake","dessert","A slice of chocolate cake."],
+ ["Milkshake","dessert","A creamy milkshake."],
+ ["Pasta Alfredo","other","Creamy pasta with a delicious sauce."]
+
+].map(item=>({
+ name:item[0],
+ type:"food",
+ category:item[1],
+ description:item[2],
+ area:"all",
+ address:""
+}));
+
+let customFoods=[];
+let favourites=[];
+let previousPick="";
+
+function loadData(key,fallback){
+ try{
+  const value=JSON.parse(localStorage.getItem(key)||"null");
+  return Array.isArray(value)?value:fallback;
+ }catch(e){return fallback;}
 }
+
+customFoods=loadData("joburgCustomFoods",[]);
+favourites=loadData("joburgFavourites",[]);
+
+function saveData(){
+ localStorage.setItem("joburgCustomFoods",JSON.stringify(customFoods));
+ localStorage.setItem("joburgFavourites",JSON.stringify(favourites));
+}
+
+function getAll(){
+ return [...restaurants,...meals,...customFoods];
+}
+
+function mapURL(item){
+ const query=item.address
+  ? item.name+" "+item.address+" Johannesburg South Africa"
+  : item.name+" "+(item.area==="Other Johannesburg areas"?"Johannesburg":item.area)+" South Africa";
+
+ return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(query);
+}
+
+function pick(){
+ const type=document.getElementById("type").value;
+ const category=document.getElementById("category").value;
+ const area=document.getElementById("area").value;
+
+ let choices=getAll().filter(item=>{
+  const correctType=type==="both"||item.type===type;
+  const correctCategory=category==="all"||item.category===category;
+  const correctArea=area==="all"||item.area===area||item.area==="all";
+  return correctType&&correctCategory&&correctArea;
+ });
+
+ if(!choices.length){
+  alert("No suggestions found for these filters. Try another area or category.");
+  return;
+ }
+
+ let available=choices.filter(item=>item.name!==previousPick);
+ if(!available.length) available=choices;
+
+ const selected=available[Math.floor(Math.random()*available.length)];
+ previousPick=selected.name;
+
+ document.getElementById("resultType").textContent=
+  selected.type==="restaurant"?"🍽️ RESTAURANT / FOOD SHOP":"🍔 FOOD SUGGESTION";
+
+ document.getElementById("resultName").textContent=selected.name;
+ document.getElementById("resultDescription").textContent=selected.description;
+
+ document.getElementById("resultLocation").textContent=
+  selected.type==="restaurant"
+   ?"📍 "+selected.area+(selected.address?" · "+selected.address:" · Find a nearby branch on Maps")
+   :"🍴 Food idea · "+selected.category;
+
+ const link=document.getElementById("mapLink");
+
+ if(selected.type==="restaurant"){
+  link.href=mapURL(selected);
+  link.style.display="inline-block";
+ }else{
+  link.style.display="none";
+ }
+
+ document.getElementById("result").style.display="block";
+ updateFavouriteButton(selected.name);
+ window.currentSelection=selected;
+}
+
+function saveFavourite(){
+ const item=window.currentSelection;
+ if(!item)return;
+
+ if(favourites.some(f=>f.name===item.name)){
+  favourites=favourites.filter(f=>f.name!==item.name);
+ }else{
+  favourites.push(item);
+ }
+
+ saveData();
+ showFavourites();
+ updateFavouriteButton(item.name);
+}
+
+function updateFavouriteButton(name){
+ const button=document.getElementById("favouriteButton");
+ const saved=favourites.some(f=>f.name===name);
+ button.textContent=saved?"♥ Saved - Remove Favourite":"♡ Add to Favourites";
+}
+
+function showFavourites(){
+ const box=document.getElementById("favourites");
+ box.textContent="";
+
+ if(!favourites.length){
+  box.innerHTML='<p class="empty">You have not saved any favourites yet.</p>';
+  return;
+ }
+
+ favourites.forEach(item=>{
+  const row=document.createElement("div");
+  row.className="item";
+
+  const name=document.createElement("strong");
+  name.textContent="♥ "+item.name;
+
+  const desc=document.createElement("small");
+  desc.textContent=item.description;
+
+  row.append(name,desc);
+
+  if(item.type==="restaurant"){
+   const map=document.createElement("a");
+   map.href=mapURL(item);
+   map.target="_blank";
+   map.rel="noopener noreferrer";
+   map.className="map-link";
+   map.textContent="Find on Maps";
+   row.appendChild(map);
+  }
+
+  const remove=document.createElement("button");
+  remove.className="remove";
+  remove.textContent="Remove Favourite";
+  remove.onclick=()=>{
+   favourites=favourites.filter(f=>f.name!==item.name);
+   saveData();
+   showFavourites();
+   if(window.currentSelection?.name===item.name){
+    updateFavouriteButton(item.name);
+   }
+  };
+
+  row.appendChild(remove);
+  box.appendChild(row);
+ });
+}
+
+function showList(){
+ const box=document.getElementById("foodList");
+ box.textContent="";
+
+ getAll().forEach(item=>{
+  const row=document.createElement("div");
+  row.className="item";
+
+  const name=document.createElement("strong");
+  name.textContent=item.name;
+
+  const desc=document.createElement("small");
+  desc.textContent=
+   (item.type==="restaurant"?"Restaurant / Food shop":"Food suggestion")
+   +" · "+item.area+" · "+item.description;
+
+  row.append(name,desc);
+
+  if(item.type==="restaurant"){
+   const map=document.createElement("a");
+   map.href=mapURL(item);
+   map.target="_blank";
+   map.rel="noopener noreferrer";
+   map.className="map-link";
+   map.textContent="📍 Google Maps";
+   row.appendChild(map);
+  }
+
+  if(customFoods.includes(item)){
+   const remove=document.createElement("button");
+   remove.className="remove";
+   remove.textContent="Remove";
+   remove.onclick=()=>{
+    customFoods=customFoods.filter(f=>f.name!==item.name);
+    saveData();
+    showList();
+   };
+   row.appendChild(remove);
+  }
+
+  box.appendChild(row);
+ });
+}
+
+document.getElementById("addForm").addEventListener("submit",function(event){
+ event.preventDefault();
+
+ const name=document.getElementById("newName").value.trim();
+ const type=document.getElementById("newType").value;
+ const category=document.getElementById("newCategory").value;
+ const area=document.getElementById("newArea").value;
+ const address=document.getElementById("newAddress").value.trim();
+ const description=document.getElementById("newDescription").value.trim();
+
+ if(!name)return;
+
+ if(getAll().some(item=>item.name.toLowerCase()===name.toLowerCase())){
+  alert("This suggestion is already on your list!");
+  return;
+ }
+
+ customFoods.push({
+  name,type,category,area,address,
+  description:description||"Your own added suggestion."
+ });
+
+ saveData();
+ this.reset();
+ showList();
+ alert("Your suggestion has been added!");
+});
+
+showList();
+showFavourites();
+
 </script>
 </body>
 </html>
